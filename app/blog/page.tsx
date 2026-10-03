@@ -8,6 +8,29 @@ import { absoluteUrl, seoKeywords, siteConfig, toJsonLd } from "@/lib/seo";
 const blogDescription =
   "Practical articles on Thailand, Myanmar, and Southeast Asia digital marketing, SEO, PPC, consulting, training, and freelance media buying by Ye Htet Aung.";
 
+const servicePaths = [
+  {
+    href: "/digital-media-buying-consultant-thailand-sea",
+    label: "Digital media buying consultant for Thailand, Myanmar and SEA",
+    body: "Meta Ads, Google Ads, PPC, paid social audits, conversion tracking, creative testing, and budget pacing.",
+  },
+  {
+    href: "/myanmar-digital-marketing-consultant",
+    label: "Myanmar digital marketing consultant and SEO services",
+    body: "SEO services, search visibility, Meta Ads, Google Ads, digital strategy, training, and campaign planning for Myanmar brands.",
+  },
+  {
+    href: "/media-planning-buying-toolkit",
+    label: "Media planning and buying toolkit",
+    body: "A campaign planning template and media buying checklist for briefs, budget allocation, launch QA, and weekly optimization.",
+  },
+  {
+    href: "/digital-marketing-consultant-thailand-myanmar-sea",
+    label: "Digital marketing consultant for Thailand, Myanmar and SEA",
+    body: "Regional SEO, paid media, performance strategy, training, and answer-friendly content planning.",
+  },
+];
+
 export const metadata: Metadata = {
   title: "Digital Marketing Blog for Thailand, Myanmar & SEA",
   description: blogDescription,
@@ -147,6 +170,43 @@ export default function BlogIndexPage() {
             ))}
           </div>
         </div>
+
+        <Reveal delay={60} variant="up">
+          <section className="mt-12 rounded-[1.8rem] border border-emerald-300/12 bg-white/[0.04] p-5 md:p-6">
+            <div className="max-w-3xl">
+              <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-emerald-300">
+                Service Paths
+              </p>
+              <h2 className="mt-4 text-2xl font-black tracking-[-0.03em] text-white md:text-3xl">
+                Start with the page that matches your search intent
+              </h2>
+              <p className="mt-4 text-sm leading-7 text-white/62">
+                These pages connect the blog topics to the core service and
+                product pages for media buying, Myanmar SEO services, toolkit
+                purchase, and regional digital marketing support.
+              </p>
+            </div>
+            <div className="mt-6 grid gap-4 md:grid-cols-2">
+              {servicePaths.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="group rounded-[1.35rem] border border-emerald-300/10 bg-slate-950/42 p-5 transition hover:border-emerald-300/42 hover:bg-emerald-300/[0.07]"
+                >
+                  <h3 className="text-lg font-black leading-snug text-white">
+                    {item.label}
+                  </h3>
+                  <p className="mt-3 text-sm leading-7 text-white/58">
+                    {item.body}
+                  </p>
+                  <span className="mt-5 inline-flex rounded-full border border-emerald-300/35 px-4 py-2 text-xs font-black text-emerald-200 transition group-hover:border-emerald-300 group-hover:text-emerald-100">
+                    Open page
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        </Reveal>
 
         <Reveal delay={80} variant="scale">
           <article className="mt-14 grid gap-6 overflow-hidden rounded-[2rem] border border-emerald-300/14 bg-white/[0.045] p-6 shadow-[0_30px_100px_rgba(0,0,0,0.32)] md:grid-cols-[1.15fr_0.85fr] md:p-8">

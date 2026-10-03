@@ -11,6 +11,12 @@ export type KeywordFaq = {
   question: string;
 };
 
+export type KeywordIntent = {
+  body: string;
+  queries: string[];
+  title: string;
+};
+
 export type KeywordLandingPage = {
   audience: string[];
   canonicalPath: string;
@@ -23,6 +29,10 @@ export type KeywordLandingPage = {
     label: string;
   };
   description: string;
+  deliverables: Array<{
+    body: string;
+    title: string;
+  }>;
   faqs: KeywordFaq[];
   headline: string;
   intro: string;
@@ -34,6 +44,7 @@ export type KeywordLandingPage = {
     href: string;
     label: string;
   }>;
+  searchIntents: KeywordIntent[];
   serviceType: string[];
   slug: string;
   summary: string;
@@ -103,6 +114,46 @@ export const keywordLandingPages: Record<string, KeywordLandingPage> = {
       "Agencies that need planning support for Thailand or SEA campaigns",
       "Education, digital product, and D2T teams preparing launch campaigns",
     ],
+    searchIntents: [
+      {
+        title: "Media planning consultant in Bangkok",
+        body: "For teams that need campaign objectives, channel roles, budget split, launch QA, and reporting structure before buying ads.",
+        queries: [
+          "digital media planning consultant Bangkok",
+          "media planning consultant Thailand",
+        ],
+      },
+      {
+        title: "Campaign planning support for Thailand and SEA",
+        body: "For regional campaigns where Meta, Google, landing pages, conversion tracking, and weekly optimization need one clear operating plan.",
+        queries: [
+          "digital campaign planning Thailand",
+          "SEA campaign planning consultant",
+        ],
+      },
+      {
+        title: "Budget allocation and buying QA",
+        body: "For founders and marketing leads who want cleaner spend decisions, launch checks, and optimization notes before increasing budget.",
+        queries: [
+          "media plan budget allocation",
+          "buying QA checklist",
+        ],
+      },
+    ],
+    deliverables: [
+      {
+        title: "Campaign brief and channel roles",
+        body: "A practical brief that connects objective, audience, offer, channel role, KPI, timeline, and reporting expectations.",
+      },
+      {
+        title: "Budget and pacing logic",
+        body: "A spend plan that explains how budget should move across Meta, Google, retargeting, testing, and learning periods.",
+      },
+      {
+        title: "Launch QA and review rhythm",
+        body: "A checklist for tracking, naming, creative readiness, UTM setup, conversion events, and weekly performance review.",
+      },
+    ],
     proof: sharedProof,
     faqs: [
       {
@@ -153,22 +204,25 @@ export const keywordLandingPages: Record<string, KeywordLandingPage> = {
     slug: "digital-media-buying-consultant-thailand-sea",
     canonicalPath: "/digital-media-buying-consultant-thailand-sea",
     label: "Thailand and SEA Buying",
-    title: "Digital Media Buying Consultant for Thailand and SEA",
+    title: "Digital Media Buying Consultant for Thailand, Myanmar and SEA",
     headline:
-      "Digital media buying consultant for Thailand and Southeast Asia campaigns",
+      "Digital media buying consultant for Thailand, Myanmar, and Southeast Asia campaigns",
     description:
-      "Hire Ye Htet Aung for Meta Ads, Google Ads, PPC, paid social, campaign audits, conversion tracking, and media buying support across Thailand and SEA.",
+      "Hire Ye Htet Aung for Meta Ads, Google Ads, PPC, paid social, campaign audits, conversion tracking, and media buying support across Thailand, Myanmar, and SEA.",
     intro:
-      "I help teams plan and buy paid media with clearer campaign structure, better testing discipline, cleaner conversion tracking, and reporting that connects ad spend to business results.",
+      "I help teams plan and buy paid media with clearer campaign structure, better testing discipline, cleaner conversion tracking, and reporting that connects ad spend to business results across Thailand, Myanmar, and Southeast Asia.",
     summary:
-      "Hands-on and strategic support for Meta Ads, Google Ads, PPC, retargeting, creative testing, budget pacing, and weekly optimization across Thailand and SEA.",
-    market: "Thailand and Southeast Asia",
+      "Hands-on and strategic support for Meta Ads, Google Ads, PPC, retargeting, creative testing, budget pacing, and weekly optimization across Thailand, Myanmar, and SEA.",
+    market: "Thailand, Myanmar, and Southeast Asia",
     keywords: [
       "digital media buying consultant Thailand",
       "SEA media buying consultant",
       "Meta Ads specialist Thailand",
       "Google Ads consultant Thailand",
       "PPC consultant Southeast Asia",
+      "freelance media buyer Myanmar",
+      "paid media consultant Thailand",
+      "performance marketing consultant SEA",
     ],
     serviceType: [
       "Meta Ads management",
@@ -183,6 +237,47 @@ export const keywordLandingPages: Record<string, KeywordLandingPage> = {
       "Brands preparing to scale paid acquisition across Thailand or SEA",
       "Agencies that need freelance media buying or audit support",
       "Founders who need paid media structure before increasing budget",
+    ],
+    searchIntents: [
+      {
+        title: "Digital media buying consultant for Thailand and SEA",
+        body: "For brands that need hands-on Meta Ads, Google Ads, PPC, paid social, retargeting, budget pacing, and weekly optimization support.",
+        queries: [
+          "digital media buying consultant Thailand",
+          "SEA media buying consultant",
+        ],
+      },
+      {
+        title: "Meta Ads and Google Ads specialist",
+        body: "For teams that need better campaign structure, creative testing, conversion tracking, search intent capture, and paid media reporting.",
+        queries: [
+          "Meta Ads specialist Thailand",
+          "Google Ads consultant Thailand",
+          "PPC consultant Southeast Asia",
+        ],
+      },
+      {
+        title: "Freelance media buyer for Myanmar and regional campaigns",
+        body: "For agencies, founders, and regional teams that need practical media buying support without adding a full-time performance team.",
+        queries: [
+          "freelance media buyer Myanmar",
+          "paid media consultant Myanmar",
+        ],
+      },
+    ],
+    deliverables: [
+      {
+        title: "Paid media account audit",
+        body: "Review campaign structure, objectives, audiences, search terms, conversion events, naming, budget pacing, creative testing, and reporting logic.",
+      },
+      {
+        title: "Meta and Google buying plan",
+        body: "Define channel roles, campaign architecture, testing priorities, retargeting logic, weekly budget decisions, and KPI guardrails.",
+      },
+      {
+        title: "Optimization and reporting rhythm",
+        body: "Set a weekly review process for creative tests, audience learnings, landing page issues, tracking quality, and next budget moves.",
+      },
     ],
     proof: sharedProof,
     faqs: [
@@ -234,11 +329,11 @@ export const keywordLandingPages: Record<string, KeywordLandingPage> = {
     slug: "myanmar-digital-marketing-consultant",
     canonicalPath: "/myanmar-digital-marketing-consultant",
     label: "Myanmar Growth Support",
-    title: "Myanmar Digital Marketing Consultant",
+    title: "Myanmar Digital Marketing Consultant and SEO Services",
     headline:
-      "Myanmar digital marketing consultant for strategy, paid media, SEO, and training",
+      "Myanmar digital marketing consultant for SEO services, paid media, strategy, and training",
     description:
-      "Work with Ye Htet Aung for Myanmar digital marketing strategy, SEO, Meta Ads, Google Ads, media buying, training, audits, and campaign planning.",
+      "Work with Ye Htet Aung for Myanmar SEO services, digital marketing strategy, Meta Ads, Google Ads, media buying, training, audits, and campaign planning.",
     intro:
       "I support Myanmar-focused brands and teams with practical digital marketing strategy, paid media structure, search visibility, training, reporting, and campaign planning that fits real market constraints.",
     summary:
@@ -247,6 +342,11 @@ export const keywordLandingPages: Record<string, KeywordLandingPage> = {
     keywords: [
       "Myanmar digital marketing consultant",
       "digital marketing consultant Myanmar",
+      "SEO services Myanmar",
+      "SEO service in Myanmar",
+      "Myanmar SEO services",
+      "SEO agency Myanmar",
+      "best SEO agency in Myanmar",
       "freelance media buyer Myanmar",
       "digital marketing training Myanmar",
       "Myanmar SEO consultant",
@@ -264,6 +364,47 @@ export const keywordLandingPages: Record<string, KeywordLandingPage> = {
       "Teams that want training before scaling paid media",
       "Agencies and founders that need campaign planning support",
       "Regional teams that need Myanmar market context",
+    ],
+    searchIntents: [
+      {
+        title: "SEO services in Myanmar",
+        body: "For Myanmar brands that need technical SEO checks, search intent mapping, page structure, metadata, content planning, and Search Console measurement.",
+        queries: [
+          "SEO services Myanmar",
+          "SEO service in Myanmar",
+          "Myanmar SEO services",
+        ],
+      },
+      {
+        title: "Myanmar digital marketing consultant",
+        body: "For brands that need a practical marketing plan across SEO, Meta Ads, Google Ads, content, campaign planning, and conversion reporting.",
+        queries: [
+          "Myanmar digital marketing consultant",
+          "digital marketing consultant Myanmar",
+        ],
+      },
+      {
+        title: "Paid media and training for Myanmar teams",
+        body: "For in-house teams that need support with campaign setup, tracking, creative testing, weekly reporting, and media buying decisions.",
+        queries: [
+          "freelance media buyer Myanmar",
+          "digital marketing training Myanmar",
+        ],
+      },
+    ],
+    deliverables: [
+      {
+        title: "Myanmar SEO and content plan",
+        body: "Prioritize indexable pages, search terms, internal links, metadata, content gaps, and answer-friendly sections for Myanmar market visibility.",
+      },
+      {
+        title: "Meta Ads and Google Ads review",
+        body: "Audit campaign structure, targeting, budgets, conversion events, landing page fit, and reporting so paid media decisions become clearer.",
+      },
+      {
+        title: "Team training and execution system",
+        body: "Turn SEO, paid media, tracking, creative testing, and weekly reporting into a repeatable workflow for in-house teams.",
+      },
     ],
     proof: sharedProof,
     faqs: [
@@ -315,11 +456,11 @@ export const keywordLandingPages: Record<string, KeywordLandingPage> = {
     slug: "media-planning-buying-toolkit",
     canonicalPath: "/media-planning-buying-toolkit",
     label: "Toolkit",
-    title: "Media Planning and Buying Toolkit",
+    title: "Media Planning and Buying Toolkit for Campaign Planning",
     headline:
-      "Media planning and buying toolkit for campaign briefs, budgets, and buying QA",
+      "Media planning and buying toolkit for campaign briefs, budget allocation, and buying QA",
     description:
-      "Buy the Digital Media Planning & Buying Toolkit for campaign briefs, channel roles, budget allocation, buying QA, optimization reviews, and reporting prompts.",
+      "Buy the Digital Media Planning & Buying Toolkit for campaign briefs, channel roles, budget allocation, media buying QA, optimization reviews, and reporting prompts.",
     intro:
       "The toolkit gives marketers, founders, agencies, and small teams a cleaner way to brief campaigns, map channel roles, allocate budgets, check launch setup, and review performance without scattered notes.",
     summary:
@@ -331,6 +472,9 @@ export const keywordLandingPages: Record<string, KeywordLandingPage> = {
       "media buying toolkit",
       "campaign planning template",
       "media plan template Thailand",
+      "media buying checklist",
+      "campaign brief template",
+      "paid media planning template",
     ],
     serviceType: [
       "Campaign planning template",
@@ -345,6 +489,47 @@ export const keywordLandingPages: Record<string, KeywordLandingPage> = {
       "Founders preparing to buy paid media",
       "Freelancers and agencies managing client campaigns",
       "Teams that want clearer budget and optimization notes",
+    ],
+    searchIntents: [
+      {
+        title: "Media planning and buying toolkit",
+        body: "For marketers who need one place to organize campaign objectives, channel roles, audiences, budgets, tracking notes, and weekly optimization.",
+        queries: [
+          "media planning and buying toolkit",
+          "digital media planning toolkit",
+        ],
+      },
+      {
+        title: "Campaign planning template",
+        body: "For founders and small teams that need a repeatable campaign brief, media plan workspace, budget allocation view, and reporting prompts.",
+        queries: [
+          "campaign planning template",
+          "campaign brief template",
+          "paid media planning template",
+        ],
+      },
+      {
+        title: "Media buying checklist",
+        body: "For freelancers and agencies that want pre-launch checks for tracking, UTM, naming, creative readiness, conversion events, and optimization notes.",
+        queries: [
+          "media buying checklist",
+          "media plan template Thailand",
+        ],
+      },
+    ],
+    deliverables: [
+      {
+        title: "Campaign brief builder",
+        body: "Clarify the offer, audience, objective, market context, KPI, budget range, timeline, and decision notes before launching ads.",
+      },
+      {
+        title: "Media plan and budget workspace",
+        body: "Map channel roles, budget split, pacing assumptions, expected results, tracking needs, and review cadence in one planning system.",
+      },
+      {
+        title: "Buying QA and optimization prompts",
+        body: "Use pre-launch checks and weekly prompts to review tracking, naming, creative tests, performance notes, and next budget decisions.",
+      },
     ],
     proof: [
       {

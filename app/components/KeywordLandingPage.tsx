@@ -61,8 +61,21 @@ export default function KeywordLandingPage({
           "@id": absoluteUrl("/#person"),
         },
         areaServed: page.market,
+        audience: page.audience.join(", "),
         serviceType: page.serviceType,
         url: absoluteUrl(page.canonicalPath),
+        hasOfferCatalog: {
+          "@type": "OfferCatalog",
+          name: `${page.title} deliverables`,
+          itemListElement: page.deliverables.map((item) => ({
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "Service",
+              name: item.title,
+              description: item.body,
+            },
+          })),
+        },
       },
       {
         "@type": "ItemList",
@@ -191,6 +204,75 @@ export default function KeywordLandingPage({
             </section>
           </Reveal>
         </div>
+
+        <section className="section-shell space-y-6">
+          <div className="space-y-3">
+            <p className="text-xs uppercase tracking-[0.26em] text-sky-300">
+              Search Intent Coverage
+            </p>
+            <h2 className="max-w-4xl text-2xl font-semibold">
+              Built for the exact ways people search for this support
+            </h2>
+            <p className="max-w-3xl text-sm leading-7 text-slate-300">
+              These sections make the page clearer for searchers, Google, and
+              answer engines by matching the problem, region, service, and next
+              step in plain language.
+            </p>
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-3">
+            {page.searchIntents.map((intent, index) => (
+              <Reveal key={intent.title} delay={index * 80} variant="scale">
+                <article className="story-card motion-card motion-panel h-full rounded-[1.75rem] p-6">
+                  <h3 className="text-xl font-semibold text-slate-50">
+                    {intent.title}
+                  </h3>
+                  <p className="mt-4 text-sm leading-7 text-slate-300">
+                    {intent.body}
+                  </p>
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {intent.queries.map((query) => (
+                      <span
+                        key={query}
+                        className="rounded-full border border-slate-700 bg-slate-950/70 px-3 py-1.5 text-[11px] font-semibold text-slate-300"
+                      >
+                        {query}
+                      </span>
+                    ))}
+                  </div>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+
+        <section className="section-shell rounded-3xl border border-slate-800 bg-slate-900/70 p-6">
+          <div className="space-y-3">
+            <p className="text-xs uppercase tracking-[0.26em] text-sky-300">
+              Deliverables
+            </p>
+            <h2 className="text-2xl font-semibold">
+              What this support turns into
+            </h2>
+          </div>
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            {page.deliverables.map((item, index) => (
+              <Reveal key={item.title} delay={index * 80} variant="up">
+                <article className="h-full rounded-2xl border border-slate-800 bg-slate-950/55 p-5">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-sky-300">
+                    0{index + 1}
+                  </p>
+                  <h3 className="mt-4 text-lg font-semibold text-slate-50">
+                    {item.title}
+                  </h3>
+                  <p className="mt-3 text-sm leading-7 text-slate-300">
+                    {item.body}
+                  </p>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </section>
 
         <section className="section-shell space-y-6">
           <div className="space-y-3">
