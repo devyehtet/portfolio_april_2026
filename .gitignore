@@ -32,10 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
-<<<<<<< HEAD
-=======
 !.env.example
->>>>>>> fc7159b553d499fdee10e68e6e8e0c50516e358d
 
 # vercel
 .vercel
@@ -43,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Private local lead database and admin credentials
+/.data/

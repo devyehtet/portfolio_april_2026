@@ -5,6 +5,7 @@ const navLinks = [
   { href: "/work-with-me", label: "Work With Me" },
   { href: "/media-plan-template", label: "Toolkit" },
   { href: "/blog", label: "Blog" },
+  { href: "/reports", label: "Reports" },
 ];
 
 export default function PortfolioSiteHeader() {

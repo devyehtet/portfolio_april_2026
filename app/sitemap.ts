@@ -23,6 +23,7 @@ const staticRoutes: Array<{
   { path: "/book-call", changeFrequency: "monthly", priority: 0.8 },
   { path: "/media-plan-template", changeFrequency: "monthly", priority: 0.8 },
   { path: "/blog", changeFrequency: "weekly", priority: 0.75 },
+  { path: "/reports", changeFrequency: "monthly", priority: 0.8 },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

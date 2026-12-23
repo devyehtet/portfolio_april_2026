@@ -1,4 +1,5 @@
-/** @type {import('next').NextConfig} */
+import { fileURLToPath } from "node:url";
+
 const contentSecurityPolicy = [
   "default-src 'self'",
   "base-uri 'self'",
@@ -46,13 +47,26 @@ const securityHeaders = [
   },
 ];
 
+/** @type {import('next').NextConfig} */
 const nextConfig = {
+  turbopack: {
+    root: fileURLToPath(new URL(".", import.meta.url)),
+  },
+  serverExternalPackages: ["@libsql/client", "libsql"],
   poweredByHeader: false,
   async headers() {
     return [
       {
         source: "/:path*",
         headers: securityHeaders,
+      },
+      {
+        source: "/admin/:path*",
+        headers: [
+          { key: "Cache-Control", value: "private, no-store, max-age=0" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
       },
     ];
   },

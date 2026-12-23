@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Script from "next/script";
+import PublicTracking from "@/app/components/PublicTracking";
 import { seoKeywords, siteConfig } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -75,6 +76,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <PublicTracking>
         {/* Google tag */}
         <Script
           src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
@@ -90,6 +92,8 @@ export default function RootLayout({
           `}
         </Script>
 
+        </PublicTracking>
+
         {/* Meta domain verification */}
         <meta
           name="facebook-domain-verification"
@@ -100,6 +104,7 @@ export default function RootLayout({
       <body className="bg-slate-950 text-slate-100 antialiased">
         {children}
 
+        <PublicTracking>
         {/* Meta Pixel */}
         {PIXEL_ID && (
           <>
@@ -128,6 +133,7 @@ export default function RootLayout({
             />
           </>
         )}
+        </PublicTracking>
       </body>
     </html>
   );

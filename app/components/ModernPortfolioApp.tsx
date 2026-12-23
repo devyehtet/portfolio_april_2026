@@ -471,6 +471,7 @@ function Header({
               {item.label}
             </button>
           ))}
+          <a href="/reports" className="transition hover:text-emerald-200">Reports</a>
         </div>
 
         <div className="hidden lg:block">
@@ -501,6 +502,7 @@ function Header({
           className="border-t border-white/10 bg-[#050914] px-5 py-4 lg:hidden"
         >
           <div className="grid gap-3">
+            <a href="/reports" className="rounded-2xl bg-white/[0.04] px-4 py-3 text-left text-sm font-semibold text-emerald-200">Reports</a>
             {[{ label: "Home", route: "home" as Route }, ...routes].map(
               (item) => (
                 <button
