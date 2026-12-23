@@ -69,13 +69,33 @@ try {
   assert.ok(csv.includes("'+66 81 234 5678"));
   const filteredCsv = await (await get(`/api/admin/leads/export?${query}&report=education`)).text();
   assert.equal(filteredCsv.trim().split("\r\n").length, 14);
+  const deleteId = all.leads[0].id;
+  const remove = (body, headers = {}) => fetch(base + "/api/admin/leads", { ...json(body, true), method: "DELETE", headers: { ...json(body, true).headers, ...headers } });
+  const anonymousDelete = await fetch(base + "/api/admin/leads", { ...json({ id: deleteId, confirmed: true }), method: "DELETE" });
+  assert.equal(anonymousDelete.status, 401);
+  assert.equal((await remove({ id: deleteId, confirmed: true }, { Origin: "https://foreign.example" })).status, 403);
+  assert.equal((await remove({ id: deleteId })).status, 400);
+  assert.equal((await remove({ id: "invalid-id", confirmed: true })).status, 400);
+  const untouched = await (await get(`/api/admin/leads?${query}`)).json();
+  assert.equal(untouched.total, 27);
+  const removed = await remove({ id: deleteId, confirmed: true });
+  assert.equal(removed.status, 200);
+  assert.match(removed.headers.get("cache-control"), /no-store/);
+  const remaining = await (await get(`/api/admin/leads?${query}`)).json();
+  assert.equal(remaining.total, 26);
+  assert.ok(!remaining.leads.some((lead) => lead.id === deleteId));
+  const missing = await db.execute({ sql: "SELECT COUNT(*) AS total FROM report_leads WHERE id = ?", args: [deleteId] });
+  assert.equal(Number(missing.rows[0].total), 0);
+  assert.equal((await remove({ id: deleteId, confirmed: true })).status, 404);
+  const afterDeleteCsv = await (await get(`/api/admin/leads/export?${query}`)).text();
+  assert.equal(afterDeleteCsv.trim().split("\r\n").length, 27);
   const badLogout = await fetch(base + "/api/admin/logout", { method: "POST", headers: { Cookie: cookie, Origin: "https://foreign.example" } });
   assert.equal(badLogout.status, 403);
   const logout = await fetch(base + "/api/admin/logout", json({}, true));
   assert.equal(logout.status, 200);
   assert.equal((await get("/api/admin/leads")).status, 401);
   assert.equal((await get("/api/admin/leads/export")).status, 401);
-  console.log("PASS: admin authentication, private pages/API, durable lead capture, pagination, search, report/date filters, CSV export, formula-safe cells, and session revocation.");
+  console.log("PASS: admin authentication, private pages/API, durable lead capture, pagination, search, report/date filters, CSV export, formula-safe cells, confirmed single-lead deletion, and session revocation.");
 } finally {
   // Only remove fake records created by this test's unique company marker.
   await db.execute({ sql: "DELETE FROM report_leads WHERE company = ?", args: [company] }).catch(() => {});

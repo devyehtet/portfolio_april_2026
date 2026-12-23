@@ -41,6 +41,12 @@ export async function saveReportLead(lead: ReportLead, reportTitle: string, down
   await db.execute({ sql: "INSERT INTO report_leads (id, created_at, name, email, phone, company, report_id, report_title, download_ready) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", args: [randomUUID(), new Date().toISOString(), lead.name, lead.email, lead.phone, lead.company, lead.reportId, reportTitle, downloadReady ? 1 : 0] });
 }
 
+export async function deleteStoredLead(id: string) {
+  const db = await getLeadDatabase();
+  const result = await db.execute({ sql: "DELETE FROM report_leads WHERE id = ?", args: [id] });
+  return result.rowsAffected === 1;
+}
+
 function buildWhere(filters: LeadFilters) {
   const clauses: string[] = [];
   const args: string[] = [];

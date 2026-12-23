@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
-import { LuArrowDownToLine, LuArrowLeft, LuArrowRight, LuFileChartColumn, LuLogOut, LuRefreshCw, LuSearch, LuUsers } from "react-icons/lu";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { LuArrowDownToLine, LuArrowLeft, LuArrowRight, LuFileChartColumn, LuLogOut, LuRefreshCw, LuSearch, LuTrash2, LuUsers } from "react-icons/lu";
 import { reports } from "@/lib/report-access";
 import type { StoredLead } from "@/lib/lead-data";
 
@@ -17,6 +17,9 @@ export default function LeadDashboard() {
   const [error, setError] = useState("");
   const [exporting, setExporting] = useState(false);
   const [logoutPending, setLogoutPending] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [notice, setNotice] = useState("");
+  const deleteBusy = useRef(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -26,7 +29,7 @@ export default function LeadDashboard() {
       const body = await response.json();
       if (!response.ok) throw new Error(body.error || "Unable to load leads.");
       if (!controller.signal.aborted) { setResults(body); setPending(false); }
-    }).catch((failure) => { if (!controller.signal.aborted) { setError(failure.message); setPending(false); } });
+    }).catch((failure) => { if (!controller.signal.aborted) { setError(failure.message); setResults(null); setPending(false); } });
     return () => controller.abort();
   }, [query, page, refresh]);
 
@@ -47,6 +50,31 @@ export default function LeadDashboard() {
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch (failure) { setError(failure instanceof Error ? failure.message : "Unable to download CSV."); }
     finally { setExporting(false); }
+  }
+  async function deleteLead(lead: StoredLead) {
+    if (deleteBusy.current) return;
+    const confirmed = window.confirm(`Permanently delete this lead?\n\nName: ${lead.name}\nEmail: ${lead.email}\nReport: ${lead.reportTitle}\n\nThis cannot be undone. Select Cancel to keep the lead.`);
+    if (!confirmed) return;
+    deleteBusy.current = true;
+    setDeletingId(lead.id); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/admin/leads", {
+        method: "DELETE", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: lead.id, confirmed: true }),
+      });
+      if (response.status === 401) { window.location.replace("/admin/login"); return; }
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || "Unable to delete the lead.");
+      setNotice(`Deleted ${lead.name}.`);
+      setPending(true);
+      setPage(Math.min(results?.page ?? page, Math.max(1, Math.ceil(((results?.total ?? 1) - 1) / 25))));
+      setRefresh((value) => value + 1);
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Unable to delete the lead. Please try again.");
+    } finally {
+      deleteBusy.current = false;
+      setDeletingId(null);
+    }
   }
   async function logout() {
     setLogoutPending(true); setError("");
@@ -74,8 +102,8 @@ export default function LeadDashboard() {
           <label className="block text-xs font-semibold text-slate-300">To · UTC<input type="date" className={`${inputStyle} mt-2`} value={filters.to} min={filters.from || undefined} onChange={(event) => setFilters({ ...filters, to: event.target.value })} /></label>
           <button className="rounded-xl border border-emerald-300/25 bg-emerald-300/10 px-5 py-2.5 text-sm font-bold text-emerald-200 hover:bg-emerald-300/20">Apply filters</button>
         </div><div className="mt-4 flex items-center justify-between gap-3 text-xs text-slate-400"><span>{results ? `${results.total.toLocaleString()} matching requests` : "Loading your requests…"}{filterActive ? " · Filtered view" : " · All reports"}</span><div className="flex gap-4"><button type="button" onClick={() => { setFilters(initialFilters); setQuery(""); setPage(1); setPending(true); setError(""); setRefresh((value) => value + 1); }} className="hover:text-white">Clear filters</button><button type="button" disabled={pending} onClick={() => { setPending(true); setError(""); setRefresh((value) => value + 1); }} className="flex items-center gap-1.5 hover:text-white disabled:opacity-50"><LuRefreshCw className={pending ? "animate-spin" : ""} /> Refresh</button></div></div></form>
-        <div aria-live="polite">{error && <p role="alert" className="m-5 rounded-xl bg-rose-300/10 p-4 text-sm text-rose-200">{error}</p>}</div>
-        {pending ? <p role="status" className="px-5 py-20 text-center text-sm text-slate-400">Loading leads…</p> : results?.leads.length ? <div className="overflow-x-auto"><table className="w-full text-left text-sm"><caption className="sr-only">Report lead requests. All dates are UTC.</caption><thead className="border-b border-white/10 bg-white/[0.025] text-[10px] uppercase tracking-wider text-slate-400"><tr>{["Submitted · UTC", "Name", "Email", "Phone", "Company", "Report", "Status"].map((title) => <th scope="col" className="whitespace-nowrap px-5 py-4 font-semibold" key={title}>{title}</th>)}</tr></thead><tbody>{results.leads.map((lead) => <tr key={lead.id} className="border-b border-white/[0.06] align-top hover:bg-white/[0.025]"><td className="whitespace-nowrap px-5 py-4 text-xs text-slate-400">{new Date(lead.createdAt).toLocaleString("en-GB", { timeZone: "UTC", dateStyle: "medium", timeStyle: "short" })}</td><td className="min-w-36 px-5 py-4 font-semibold [overflow-wrap:anywhere]">{lead.name}</td><td className="max-w-60 px-5 py-4 text-slate-300 [overflow-wrap:anywhere]">{lead.email}</td><td className="whitespace-nowrap px-5 py-4 text-slate-300">{lead.phone}</td><td className="min-w-36 px-5 py-4 text-slate-300 [overflow-wrap:anywhere]">{lead.company}</td><td className="min-w-48 px-5 py-4 text-slate-300">{lead.reportTitle}</td><td className="px-5 py-4"><span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-semibold ${lead.downloadReady ? "bg-emerald-300/10 text-emerald-200" : "bg-amber-300/10 text-amber-200"}`}>{lead.downloadReady ? "Download ready" : "Awaiting link"}</span></td></tr>)}</tbody></table></div> : !error && <div className="px-5 py-20 text-center"><LuUsers className="mx-auto mb-4 text-emerald-300/60" size={32} /><h2 className="text-lg font-bold">{filterActive ? "No matching requests" : "Your next lead starts here."}</h2><p className="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-400">{filterActive ? "Try another report, search term, or date range." : "New report requests will appear here with the visitor’s contact details and selected report."}</p><Link href="/reports" className="mt-5 inline-block text-sm font-semibold text-emerald-300">Open report landing page →</Link></div>}
+        <div aria-live="polite">{notice && <p role="status" className="m-5 rounded-xl bg-emerald-300/10 p-4 text-sm text-emerald-200">{notice}</p>}{error && <p role="alert" className="m-5 rounded-xl bg-rose-300/10 p-4 text-sm text-rose-200">{error}</p>}</div>
+        {pending ? <p role="status" className="px-5 py-20 text-center text-sm text-slate-400">Loading leads…</p> : results?.leads.length ? <div className="overflow-x-auto"><table className="w-full text-left text-sm"><caption className="sr-only">Report lead requests. All dates are UTC.</caption><thead className="border-b border-white/10 bg-white/[0.025] text-[10px] uppercase tracking-wider text-slate-400"><tr>{["Submitted · UTC", "Name", "Email", "Phone", "Company", "Report", "Status", "Actions"].map((title) => <th scope="col" className="whitespace-nowrap px-5 py-4 font-semibold" key={title}>{title}</th>)}</tr></thead><tbody>{results.leads.map((lead) => <tr key={lead.id} className="border-b border-white/[0.06] align-top hover:bg-white/[0.025]"><td className="whitespace-nowrap px-5 py-4 text-xs text-slate-400">{new Date(lead.createdAt).toLocaleString("en-GB", { timeZone: "UTC", dateStyle: "medium", timeStyle: "short" })}</td><td className="min-w-36 px-5 py-4 font-semibold [overflow-wrap:anywhere]">{lead.name}</td><td className="max-w-60 px-5 py-4 text-slate-300 [overflow-wrap:anywhere]">{lead.email}</td><td className="whitespace-nowrap px-5 py-4 text-slate-300">{lead.phone}</td><td className="min-w-36 px-5 py-4 text-slate-300 [overflow-wrap:anywhere]">{lead.company}</td><td className="min-w-48 px-5 py-4 text-slate-300">{lead.reportTitle}</td><td className="px-5 py-4"><span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-semibold ${lead.downloadReady ? "bg-emerald-300/10 text-emerald-200" : "bg-amber-300/10 text-amber-200"}`}>{lead.downloadReady ? "Download ready" : "Awaiting link"}</span></td><td className="px-5 py-4"><button type="button" aria-label={`Delete lead ${lead.name}`} disabled={deletingId !== null} onClick={() => deleteLead(lead)} className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300/20 bg-rose-300/5 px-3 py-2 text-xs font-semibold text-rose-200 transition hover:border-rose-300/50 hover:bg-rose-300/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-300 disabled:cursor-wait disabled:opacity-40"><LuTrash2 aria-hidden="true" />{deletingId === lead.id ? "Deleting…" : "Delete"}</button></td></tr>)}</tbody></table></div> : !error && <div className="px-5 py-20 text-center"><LuUsers className="mx-auto mb-4 text-emerald-300/60" size={32} /><h2 className="text-lg font-bold">{filterActive ? "No matching requests" : "Your next lead starts here."}</h2><p className="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-400">{filterActive ? "Try another report, search term, or date range." : "New report requests will appear here with the visitor’s contact details and selected report."}</p><Link href="/reports" className="mt-5 inline-block text-sm font-semibold text-emerald-300">Open report landing page →</Link></div>}
         <div className="flex items-center justify-between gap-3 border-t border-white/10 px-5 py-4 text-xs text-slate-400"><p>Page {visiblePage} of {totalPages} · 25 per page</p><div className="flex gap-2"><button aria-label="Previous page" disabled={pending || visiblePage <= 1} onClick={() => { setPending(true); setError(""); setPage(visiblePage - 1); }} className="rounded-lg border border-white/15 p-2 hover:text-white disabled:opacity-30"><LuArrowLeft /></button><button aria-label="Next page" disabled={pending || visiblePage >= totalPages} onClick={() => { setPending(true); setError(""); setPage(visiblePage + 1); }} className="rounded-lg border border-white/15 p-2 hover:text-white disabled:opacity-30"><LuArrowRight /></button></div></div>
       </section><p className="mt-5 text-xs leading-6 text-slate-500">CSV exports include all matching requests across pages. Contact data is visible only after admin sign-in.</p>
     </div>

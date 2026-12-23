@@ -73,6 +73,11 @@ Never commit or upload `.data/admin-login.txt` or `.env.local`.
 
 The dashboard supports search across contact fields, report and UTC date filters,
 25-row pagination, refresh, and CSV export of all matching rows across pages.
+Each row has a Delete button. A confirmation displays the lead name, email, and
+report before permanently deleting that single request. Cancel keeps the record.
+The API requires an authenticated admin session, same-origin request, valid lead
+ID, and explicit confirmation. Counts, pagination, and future CSV exports refresh
+after deletion; previously downloaded CSV files are not changed.
 Exports are capped at 50,000 rows per request; narrow the filters for larger lists.
 CSV uses UTF-8 with a BOM, proper quoting, and spreadsheet formula neutralization.
 Admin pages and API responses are private/no-store and noindex. Public analytics
