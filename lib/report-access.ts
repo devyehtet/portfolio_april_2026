@@ -14,6 +14,20 @@ export const reports = [
 ] as const;
 
 export type ReportLead = { name: string; email: string; phone: string; company: string; reportId: string };
+
+export function normalizeDownloadUrl(value: unknown): string | null {
+  if (typeof value !== "string" || value.trim().length > 2048) return null;
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === "https:" && !url.username && !url.password ? url.toString() : null;
+  } catch { return null; }
+}
+
+export function configuredReportLinks(): Record<string, unknown> {
+  const configured: unknown = JSON.parse(process.env.REPORT_DOWNLOAD_URLS ?? "{}");
+  if (!configured || typeof configured !== "object" || Array.isArray(configured)) throw new Error("Invalid report configuration");
+  return { all: process.env.REPORT_DOWNLOAD_URL, ...configured };
+}
 type AccessResult =
   | { status: number; error: string; downloadUrl?: never; saved?: never; message?: never }
   | { status: 200; downloadUrl: string; saved: true; error?: never; message?: never }
@@ -46,15 +60,7 @@ export async function completeReportRequest(
   if (validation.error || !validation.lead) return { status: 400, error: validation.error! };
   const lead = validation.lead;
   const configuredLink = downloadLinks[lead.reportId] ?? downloadLinks.all;
-  let downloadUrl: URL | undefined;
-  try {
-    if (typeof configuredLink !== "string") throw new Error("Missing link");
-    const url = new URL(configuredLink);
-    if (url.protocol !== "https:" || url.username || url.password) throw new Error("Invalid link");
-    downloadUrl = url;
-  } catch {
-    // Keep valid requests in the dashboard even before a download is available.
-  }
+  const downloadUrl = normalizeDownloadUrl(configuredLink);
   try {
     await saveLead(lead, reports.find((report) => report.id === lead.reportId)!.title, !!downloadUrl);
   } catch {

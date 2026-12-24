@@ -66,3 +66,9 @@ test("each of the 12 reports can use a shared destination or its own URL", async
     assert.equal(shared.downloadUrl, "https://downloads.example.com/all");
   }
 });
+
+test("clearing a report link pauses its download even with a shared fallback", async () => {
+  const result = await completeReportRequest(lead, { all: "https://downloads.example.com/all", [lead.reportId]: "" }, async (_lead, _title, ready) => assert.equal(ready, false));
+  assert.equal(result.status, 202);
+  assert.equal(result.downloadUrl, undefined);
+});

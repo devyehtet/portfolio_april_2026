@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { completeReportRequest } from "@/lib/report-access";
-import { saveReportLead } from "@/lib/lead-store";
+import { completeReportRequest, configuredReportLinks } from "@/lib/report-access";
+import { getStoredReportLinks, saveReportLead } from "@/lib/lead-store";
 import { sendPortfolioEmail } from "@/lib/email";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { getJsonRequestError, readJsonObject } from "@/lib/request-validation";
@@ -14,9 +14,8 @@ export async function POST(request: Request) {
   if (requestError) return requestError;
   let links: Record<string, unknown> = {};
   try {
-    const configured: unknown = JSON.parse(process.env.REPORT_DOWNLOAD_URLS ?? "{}");
-    if (!configured || typeof configured !== "object" || Array.isArray(configured)) throw new Error("Invalid report configuration");
-    links = { all: process.env.REPORT_DOWNLOAD_URL, ...configured };
+    links = configuredReportLinks();
+    for (const stored of await getStoredReportLinks()) links[stored.reportId] = stored.url;
   } catch {
     return reply({ error: "Report downloads are temporarily unavailable." }, 503);
   }

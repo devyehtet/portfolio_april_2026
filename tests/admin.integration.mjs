@@ -15,7 +15,7 @@ const db = createClient({ url: "file:.data/leads.db" });
 let cookie = "";
 const json = (body, authenticated = false) => ({ method: "POST", headers: { Origin: base, "Content-Type": "application/json", ...(authenticated ? { Cookie: cookie } : {}) }, body: JSON.stringify(body) });
 try {
-  for (const path of ["/api/admin/leads", "/api/admin/leads/export"]) {
+  for (const path of ["/api/admin/leads", "/api/admin/leads/export", "/api/admin/report-links"]) {
     const response = await fetch(base + path);
     assert.equal(response.status, 401);
     assert.match(response.headers.get("cache-control"), /no-store/);
@@ -35,6 +35,30 @@ try {
   assert.match(setCookie, /HttpOnly/i);
   assert.match(setCookie, /SameSite=strict/i);
   cookie = setCookie.split(";")[0];
+  const reportId = "business-investment";
+  const originalLink = await db.execute({ sql: "SELECT * FROM report_download_links WHERE report_id = ?", args: [reportId] });
+  try {
+    const update = (body, headers = {}, authenticated = true) => fetch(base + "/api/admin/report-links", { ...json(body, authenticated), method: "PUT", headers: { ...json(body, authenticated).headers, ...headers } });
+    assert.equal((await update({ reportId, url: "https://downloads.example.com/business.pdf" }, {}, false)).status, 401);
+    assert.equal((await update({ reportId, url: "https://downloads.example.com/business.pdf" }, { Origin: "https://foreign.example" })).status, 403);
+    for (const url of ["javascript:alert(1)", "http://example.com/file", "https://user:password@example.com/file", "https://example.com/" + "x".repeat(2048)]) assert.equal((await update({ reportId, url })).status, 400);
+    assert.equal((await update({ reportId: "unknown", url: "https://example.com/file" })).status, 400);
+    for (const url of ["https://downloads.example.com/business.pdf", "https://downloads.example.com/revised.pdf", ""]) {
+      assert.equal((await update({ reportId, url })).status, 200);
+      const settings = await (await fetch(base + "/api/admin/report-links", { headers: { Cookie: cookie } })).json();
+      assert.equal(settings.reports.length, 12);
+      assert.equal(settings.reports.find((report) => report.id === reportId).url, url);
+      const download = await fetch(base + "/api/report-download", json({ name: "Report link test", email: "report-link-test@example.com", phone: "+66 81 234 5678", company, reportId }));
+      assert.equal(download.status, url ? 200 : 202);
+      assert.equal((await download.json()).downloadUrl, url || undefined);
+    }
+  } finally {
+    if (originalLink.rows.length) {
+      const row = originalLink.rows[0];
+      await db.execute({ sql: "UPDATE report_download_links SET url = ?, updated_at = ? WHERE report_id = ?", args: [row.url, row.updated_at, reportId] });
+    } else await db.execute({ sql: "DELETE FROM report_download_links WHERE report_id = ?", args: [reportId] });
+    await db.execute({ sql: "DELETE FROM report_leads WHERE company = ?", args: [company] });
+  }
   assert.ok(!(await (await fetch(base + "/api/admin/leads")).text()).includes(company));
   const body = { name: "Test Visitor မြန်မာ", email: `${randomUUID()}@example.com`, phone: "+66 81 234 5678", company, reportId: "travel-tourism" };
   const saved = await fetch(base + "/api/report-download", json(body));

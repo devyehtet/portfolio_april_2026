@@ -31,6 +31,7 @@ async function openDatabase() {
     `CREATE INDEX IF NOT EXISTS leads_report ON report_leads(report_id, created_at DESC)`,
     `CREATE TABLE IF NOT EXISTS admin_sessions (token_hash TEXT PRIMARY KEY, credential_tag TEXT NOT NULL, expires_at INTEGER NOT NULL)`,
     `CREATE TABLE IF NOT EXISTS admin_login_attempts (key TEXT PRIMARY KEY, attempts INTEGER NOT NULL, reset_at INTEGER NOT NULL)`,
+    `CREATE TABLE IF NOT EXISTS report_download_links (report_id TEXT PRIMARY KEY, url TEXT NOT NULL, updated_at TEXT NOT NULL)`,
   ], "write");
   if (url.startsWith("file:") && !url.includes(":memory:")) await chmod(url.slice(5), 0o600);
   return db;
@@ -45,6 +46,19 @@ export async function deleteStoredLead(id: string) {
   const db = await getLeadDatabase();
   const result = await db.execute({ sql: "DELETE FROM report_leads WHERE id = ?", args: [id] });
   return result.rowsAffected === 1;
+}
+
+export async function getStoredReportLinks() {
+  const db = await getLeadDatabase();
+  const result = await db.execute("SELECT report_id, url, updated_at FROM report_download_links");
+  return result.rows.map((row) => ({ reportId: String(row.report_id), url: String(row.url), updatedAt: String(row.updated_at) }));
+}
+
+export async function saveReportLink(reportId: string, url: string) {
+  const db = await getLeadDatabase();
+  const updatedAt = new Date().toISOString();
+  await db.execute({ sql: "INSERT INTO report_download_links (report_id, url, updated_at) VALUES (?, ?, ?) ON CONFLICT(report_id) DO UPDATE SET url = excluded.url, updated_at = excluded.updated_at", args: [reportId, url, updatedAt] });
+  return updatedAt;
 }
 
 function buildWhere(filters: LeadFilters) {
